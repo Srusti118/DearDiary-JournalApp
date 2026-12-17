@@ -1,4 +1,5 @@
 import { buildUrl } from '../constants/api'
+import { getStoredAuthToken } from './authClient'
 
 // Default fetch options
 const defaultOptions = {
@@ -54,7 +55,7 @@ class ApiClient {
   }
 
   async request(url, options = {}) {
-    const currentToken = this.accessToken;
+    const currentToken = this.accessToken || getStoredAuthToken();
 
     const res = await fetch(url, {
       ...defaultOptions,

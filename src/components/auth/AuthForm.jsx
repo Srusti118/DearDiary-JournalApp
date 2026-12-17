@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import styles from './Auth.module.css'
-import { authClient } from '../../services/authClient.js'
+import { authClient, getAuthBaseUrl } from '../../services/authClient.js'
 
 export default function AuthForm({ type, onAuth }) {
   const navigate = useNavigate()
@@ -46,9 +46,10 @@ export default function AuthForm({ type, onAuth }) {
 
   const handleGoogleLogin = async () => {
     try {
+      const callbackURL = `${getAuthBaseUrl()}/api/auth/oauth-complete?redirect=${encodeURIComponent(window.location.origin)}`
       await authClient.signIn.social({
         provider: 'google',
-        callbackURL: window.location.origin,
+        callbackURL,
       })
     } catch (err) {
       setError(err.message || 'Google login failed')

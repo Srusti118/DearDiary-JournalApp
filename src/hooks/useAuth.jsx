@@ -1,5 +1,5 @@
 import { createContext, useContext, useCallback, useMemo, useState, useEffect } from 'react'
-import { authClient } from '../services/authClient.js'
+import { authClient, clearStoredAuthToken } from '../services/authClient.js'
 
 const AuthContext = createContext(null)
 const SESSION_TIMEOUT_MS = 5000
@@ -91,7 +91,11 @@ export function AuthProvider({ children }) {
 
   // Logout with Better Auth
   const logout = useCallback(async () => {
-    await authClient.signOut()
+    try {
+      await authClient.signOut()
+    } finally {
+      clearStoredAuthToken()
+    }
   }, [])
 
   return (
