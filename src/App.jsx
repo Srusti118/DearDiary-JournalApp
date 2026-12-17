@@ -17,7 +17,7 @@ const App = () => {
     return saved || 'light'
   })
 
-  const { user, loading, logout } = useAuth()
+  const { user, loading, error: authError, timedOut, retrySession, logout } = useAuth()
   const {
     entries,
     fetchNotes,
@@ -47,10 +47,14 @@ const App = () => {
   if (loading) {
     return (
       <div className="loading-screen">
+        <div className="loading-spinner" aria-hidden="true" />
         <p>Loading...</p>
       </div>
     )
   }
+
+  const showServerNotice =
+    !user && (timedOut || authError) && (typeof navigator === 'undefined' || navigator.onLine)
 
   return (
     <ThemeContext.Provider value={theme}>
@@ -62,6 +66,20 @@ const App = () => {
             onLogout={logout}
           />
           <OfflineBanner />
+          {showServerNotice && (
+            <div className="server-notice" role="status" aria-live="polite">
+              <p className="server-notice-text">
+                Unable to reach the server right now. It may be waking up or temporarily unavailable.
+              </p>
+              <button
+                type="button"
+                className="server-notice-retry"
+                onClick={retrySession}
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
           <Routes>
             <Route
@@ -96,4 +114,4 @@ const App = () => {
   )
 }
 
-export default App
+export default App

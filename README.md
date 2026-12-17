@@ -102,6 +102,7 @@ Create `.env` files for both the frontend and backend:
 #### Frontend (`.env` in root directory)
 ```env
 VITE_API_URL=http://localhost:5000/api/notes
+VITE_API_URL=http://localhost:5000/api
 ```
 
 #### Backend (`backend/.env`)
@@ -110,6 +111,8 @@ PORT=5000
 NODE_ENV=development
 MONGODB_URI=mongodb://localhost:27017/journal
 CLIENT_URL=http://localhost:5173
+BETTER_AUTH_URL=http://localhost:5000
+BETTER_AUTH_SECRET=your_better_auth_secret_here
 
 # Authentication & Security
 JWT_SECRET=your_jwt_secret_here

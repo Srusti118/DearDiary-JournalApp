@@ -2,16 +2,45 @@ import { createContext, useContext, useCallback, useMemo, useState, useEffect } 
 import { authClient } from '../services/authClient.js'
 
 const AuthContext = createContext(null)
+const SESSION_TIMEOUT_MS = 5000
 
 export function AuthProvider({ children }) {
-  const { data: session, isPending, error } = authClient.useSession()
+  const { data: session, isPending, error, refetch } = authClient.useSession()
   const [loading, setLoading] = useState(true)
+  const [timedOut, setTimedOut] = useState(false)
 
   useEffect(() => {
-    if (!isPending) {
+    if (!isPending || error) {
+      setLoading(false)
+      setTimedOut(false)
+      return
+    }
+
+    if (timedOut) {
+      return
+    }
+
+    const timer = setTimeout(() => {
+      setTimedOut(true)
+      setLoading(false)
+    }, SESSION_TIMEOUT_MS)
+
+    return () => clearTimeout(timer)
+  }, [isPending, error, timedOut])
+
+  const retrySession = useCallback(async () => {
+    setTimedOut(false)
+    setLoading(true)
+    try {
+      if (typeof refetch === 'function') {
+        await refetch()
+      } else {
+        await authClient.getSession()
+      }
+    } finally {
       setLoading(false)
     }
-  }, [isPending])
+  }, [refetch])
 
   // Format user object for consistent consumption across the app
   const user = useMemo(() => {
@@ -69,8 +98,10 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
-        loading: loading || isPending,
+        loading: (loading || isPending) && !timedOut,
         error,
+        timedOut,
+        retrySession,
         login,
         register,
         logout,

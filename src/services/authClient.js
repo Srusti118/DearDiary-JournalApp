@@ -2,13 +2,22 @@ import { createAuthClient } from 'better-auth/react'
 import { usernameClient } from 'better-auth/client/plugins'
 
 const getBaseUrl = () => {
-  const envUrl = import.meta.env.VITE_API_URL
-  if (envUrl && /^https?:\/\//i.test(envUrl)) {
-    return envUrl.replace(/\/api\/?$/, '')
+  const authUrl = import.meta.env.VITE_AUTH_URL?.trim()
+  if (authUrl && /^https?:\/\//i.test(authUrl)) {
+    return authUrl.replace(/\/+$/, '')
   }
-  if (typeof window !== 'undefined') {
+
+  const envUrl = import.meta.env.VITE_API_URL?.trim()
+  if (envUrl && /^https?:\/\//i.test(envUrl)) {
+    return envUrl
+      .replace(/\/+$/, '')
+      .replace(/\/api(?:\/notes)?$/i, '')
+  }
+
+  if (typeof window !== 'undefined' && !import.meta.env.DEV) {
     return window.location.origin
   }
+
   return 'http://localhost:5000'
 }
 

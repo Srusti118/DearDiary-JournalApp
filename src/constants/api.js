@@ -1,6 +1,21 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' && window.location.hostname !== 'localhost' ? '/api' : 'http://localhost:5000/api')
+const resolveApiBaseUrl = () => {
+  const raw = import.meta.env.VITE_API_URL?.trim()
+  if (raw) {
+    const cleaned = raw.replace(/\/+$/, '').replace(/\/api\/notes$/i, '/api')
+    if (/^https?:\/\//i.test(cleaned)) {
+      return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`
+    }
+    return cleaned
+  }
+
+  if (import.meta.env.DEV) {
+    return 'http://localhost:5000/api'
+  }
+
+  return '/api'
+}
+
+export const API_BASE_URL = resolveApiBaseUrl()
 
 // Endpoints
 export const endpoints = {
