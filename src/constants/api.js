@@ -47,4 +47,4 @@ export const buildUrl = (endpoint) => {
 }
 
 // Get auth URL helper
-export const getAuthUrl = () => buildUrl(endpoints.auth.base)
+export const getAuthUrl = () => buildUrl(endpoints.auth.base)
